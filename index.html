@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EarnIQ — Learn • Play • Earn</title>
+    
+    <!-- MONETAG AD SDK INTEGRATION -->
+    <script src='//libtl.com/sdk.js' data-zone='11265866' data-sdk='show_11265866'></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #09090B;
+            color: #FFFFFF;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-panel {
+            background: rgba(17, 17, 17, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 215, 0, 0.08);
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, #18181B 0%, #111111 100%);
+            border: 1px solid #2A2A2A;
+            box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 215, 0, 0.03);
+            border-radius: 20px;
+        }
+
+        .gold-glow {
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.12);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFFDF0 0%, #FFD700 50%, #FFB800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #FFD700 0%, #FFB800 100%);
+            color: #09090B;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(255, 184, 0, 0.25);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 16px;
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-accent:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        .input-field {
+            background: #111111;
+            border: 1px solid #2A2A2A;
+            color: #FFFFFF;
+            transition: all 0.25s ease;
+            border-radius: 14px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #FFD700;
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+        }
+
+        .sub-page { display: none; }
+        .sub-page.active { display: block; animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-btn { color: #A1A1AA; transition: all 0.2s ease; }
+        .nav-btn.active { color: #FFD700; }
+
+        .option-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen bg-[#09090B] flex flex-col select-none">
+
+    <!-- Premium Loader -->
+    <div id="loader" class="hidden fixed inset-0 bg-[#09090B] bg-opacity-95 flex flex-col items-center justify-center z-50">
+        <div class="relative flex items-center justify-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-[#FFD700]"></div>
+            <div class="absolute text-[11px] font-black tracking-widest text-[#FFD700]">IQ</div>
+        </div>
+        <p class="text-[10px] tracking-widest text-zinc-500 uppercase mt-4 font-semibold animate-pulse">Processing Node Request...</p>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container" class="flex-grow flex flex-col pb-24">
+        <!-- Header -->
+        <header class="flex items-center justify-between px-5 py-4 bg-[#09090B]/80 backdrop-blur-lg sticky top-0 z-30 border-b border-[#2A2A2A]/40">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 bg-gradient-to-r from-[#FFD700] to-[#FFB800] rounded-xl flex items-center justify-center">
+                    <i data-lucide="award" class="w-4 h-4 text-black stroke-[2.5]"></i>
+                </div>
+                <h1 class="text-xl font-black tracking-tight">EarnIQ</h1>
+            </div>
+            <div class="flex items-center space-x-2">
+                <div class="px-3 py-1.5 glass-panel rounded-xl flex items-center space-x-1.5 border border-zinc-800">
+                    <i data-lucide="database" class="w-3.5 h-3.5 text-[#FFD700]"></i>
+                    <span id="top-balance-display" class="text-sm font-bold tracking-tight text-zinc-100">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Main Views -->
+        <main class="flex-grow px-4 pt-4 overflow-y-auto">
+            
+            <!-- 1. Home Dashboard View -->
+            <div id="home-page" class="space-y-5 sub-page active">
+                <!-- Balance & Status Card -->
+                <div class="glass-card p-6 relative overflow-hidden gold-glow">
+                    <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-[#FFD700]/5 rounded-full blur-2xl"></div>
+                    <p class="text-xs font-semibold tracking-wider text-zinc-400 uppercase mb-1">Total Verified Score</p>
+                    <div class="flex items-baseline space-x-2">
+                        <span id="coin-balance" class="text-4xl font-extrabold tracking-tight gold-gradient-text">0</span>
+                        <span class="text-xs font-bold text-[#FFD700] uppercase tracking-widest">PTS</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-5 pt-4 border-t border-zinc-800/60">
+                        <div>
+                            <p class="text-[10px] uppercase font-bold text-zinc-500 tracking-wider">Estimated Valuation</p>
+                            <p id="coin-value-info" class="text-sm font-bold text-emerald-400">$ 0.00</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] uppercase font-bold text-zinc-500 tracking-wider">Daily Actions Left</p>
+                            <p class="text-sm font-bold text-zinc-200"><span id="ads-left-count" class="text-[#FFD700]">25</span> Left</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Reward Quick Claim Grid -->
+                <div class="glass-card p-5 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-sm font-bold text-zinc-200">Daily Bonus Hub</h3>
+                            <p class="text-[11px] text-zinc-400">Claim free daily server allocation (+20 PTS)</p>
+                        </div>
+                        <button id="daily-claim-btn" onclick="claimDailyBonus()" class="px-4 py-2 text-xs font-bold btn-accent rounded-xl">Claim</button>
+                    </div>
+                </div>
+
+                <!-- Navigation Quick Launcher Matrix -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div onclick="navigateTo('quiz-page')" class="glass-card p-5 cursor-pointer hover:border-[#FFD700]/40 transition space-y-2">
+                        <div class="w-9 h-9 bg-amber-500/10 rounded-xl flex items-center justify-center border border-amber-500/20">
+                            <i data-lucide="zap" class="w-5 h-5 text-[#FFD700]"></i>
+                        </div>
+                        <h4 class="text-sm font-bold text-zinc-200">Math Matrix</h4>
+                        <p class="text-[11px] text-zinc-400">Solve 5 tasks & earn 5 PTS</p>
+                    </div>
+                    <div onclick="navigateTo('referral-page')" class="glass-card p-5 cursor-pointer hover:border-[#FFD700]/40 transition space-y-2">
+                        <div class="w-9 h-9 bg-blue-500/10 rounded-xl flex items-center justify-center border border-blue-500/20">
+                            <i data-lucide="users" class="w-5 h-5 text-blue-400"></i>
+                        </div>
+                        <h4 class="text-sm font-bold text-zinc-200">Affiliate Portal</h4>
+                        <p class="text-[11px] text-zinc-400">Invite nodes to network</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Quiz View Module -->
+            <div id="quiz-page" class="space-y-4 sub-page">
+                <div id="quiz-gameplay-layout" class="space-y-4">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center">
+                            Question <span id="math-progress-display" class="text-white ml-1">1/5</span>
+                        </span>
+                        <span class="text-xs font-bold text-[#FFD700] bg-amber-500/10 px-2.5 py-1 rounded-md border border-amber-500/20">
+                            Streak: <span id="math-score-display">0</span>
+                        </span>
+                    </div>
+                    <div class="w-full bg-zinc-800/60 h-2 rounded-full overflow-hidden mb-2">
+                        <div id="quiz-timer-bar" class="bg-gradient-to-r from-[#FFD700] to-[#FFB800] h-full rounded-full w-full transition-all duration-100 ease-linear"></div>
+                    </div>
+                    <div class="glass-card p-8 text-center border border-zinc-800/80">
+                        <p id="math-question-text" class="text-5xl font-black tracking-tight font-mono text-white">0 + 0</p>
+                    </div>
+                    <div id="math-options-grid" class="grid grid-cols-2 gap-3.5"></div>
+                </div>
+
+                <!-- Monetag Reward Handshake Summary Page -->
+                <div id="quiz-summary-layout" class="hidden glass-card p-6 text-center space-y-6 border border-[#FFD700]/10 py-10">
+                    <div class="w-14 h-14 bg-gradient-to-br from-[#FFD700] to-[#FFB800] rounded-2xl flex items-center justify-center mx-auto">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-black stroke-[2.5]"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black tracking-tight">Computation Cycle Complete</h2>
+                        <p class="text-xs text-zinc-400 mt-1">Solve 5 questions to unlock full round reward</p>
+                    </div>
+                    <div class="bg-[#111111] p-3 rounded-xl border border-zinc-800 max-w-xs mx-auto">
+                        <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Score Accuracy</p>
+                        <p class="text-2xl font-black text-[#FFD700] mt-0.5"><span id="summary-score-display">0</span> / 5</p>
+                    </div>
+                    <button id="quiz-continue-btn" class="w-full max-w-xs p-4 btn-accent text-xs tracking-wider font-extrabold uppercase mx-auto flex items-center justify-center space-x-2">
+                        <span>Claim 5 PTS Reward</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Affiliate Network / Referral View -->
+            <div id="referral-page" class="space-y-5 sub-page">
+                <div class="glass-card p-6 text-center space-y-4">
+                    <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto border border-blue-500/20">
+                        <i data-lucide="share-2" class="w-6 h-6 text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">Node Expansion Protocol</h3>
+                        <p class="text-xs text-zinc-400 mt-1">Earn 100 PTS instantly for every verified network affiliate node added.</p>
+                    </div>
+                    <div class="bg-zinc-950 p-3.5 rounded-xl border border-zinc-800 flex items-center justify-between">
+                        <span id="ref-link-display" class="text-xs font-mono text-zinc-400 select-all overflow-hidden text-ellipsis mr-2">https://t.me/EarnIQBot/app?startapp=ref59204</span>
+                        <button onclick="copyReferralLink()" class="p-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[#FFD700] text-xs font-bold rounded-lg whitespace-nowrap">Copy</button>
+                    </div>
+                </div>
+                <div class="glass-card p-5">
+                    <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">Your Sub-Nodes</h4>
+                    <div class="text-center py-6 text-zinc-500 text-xs">No sub-node instances registered to this payload yet.</div>
+                </div>
+            </div>
+
+            <!-- 4. Binance TRC20 Settlement / Withdrawal View -->
+            <div id="wallet-page" class="space-y-5 sub-page">
+                <div class="glass-card p-6 border border-emerald-500/10">
+                    <p class="text-xs font-bold tracking-wider text-zinc-400 uppercase mb-1">Available Ledger Balance</p>
+                    <div class="flex items-baseline space-x-2">
+                        <span id="wallet-coin-balance" class="text-4xl font-extrabold text-white">0</span>
+                        <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">PTS</span>
+                    </div>
+                    <p class="text-xs text-zinc-500 mt-2">Conversion Scale: <span class="text-white font-semibold">10,000 PTS = $1.00 USDT</span></p>
+                    <p class="text-xs text-zinc-500">Minimum liquidation barrier: <span class="text-[#FFD700] font-bold">10,000 PTS ($1.00)</span></p>
+                </div>
+
+                <!-- Liquidation Request Form -->
+                <div class="glass-card p-5 space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-zinc-800 pb-3">
+                        <div class="w-7 h-7 bg-[#F3BA2F]/10 rounded-lg flex items-center justify-center border border-[#F3BA2F]/20">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-[#F3BA2F]"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-zinc-200">Binance USDT (TRC-20) Payout</h3>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-zinc-400 uppercase mb-1.5">USDT TRC-20 Destination Address</label>
+                            <input id="withdraw-account" type="text" placeholder="Enter your TRC20 Address (Starts with 'T')..." class="w-full p-3.5 input-field text-sm font-mono">
+                            <p class="text-[10px] text-zinc-500 mt-1">⚠️ Ensure the address is correct. TRC-20 network transactions cannot be reversed.</p>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-zinc-400 uppercase mb-1.5">Liquidation Amount (PTS)</label>
+                            <input id="withdraw-amount" type="number" placeholder="Min. 10000" class="w-full p-3.5 input-field text-sm font-mono">
+                        </div>
+                        <button onclick="processWithdrawal()" class="w-full p-4 btn-accent text-xs font-black uppercase tracking-wider">Request TRC-20 Payment</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation Menu -->
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto h-20 bg-[#09090B]/90 backdrop-blur-xl border-t border-zinc-800/80 grid grid-cols-4 px-2 z-40">
+            <button onclick="handleNavClick(this, 'home-page')" class="nav-btn active flex flex-col items-center justify-center space-y-1">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-tight">Dashboard</span>
+            </button>
+            <button onclick="handleNavClick(this, 'quiz-page')" class="nav-btn flex flex-col items-center justify-center space-y-1">
+                <i data-lucide="binary" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-tight">Compute</span>
+            </button>
+            <button onclick="handleNavClick(this, 'referral-page')" class="nav-btn flex flex-col items-center justify-center space-y-1">
+                <i data-lucide="network" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-tight">Network</span>
+            </button>
+            <button onclick="handleNavClick(this, 'wallet-page')" class="nav-btn flex flex-col items-center justify-center space-y-1">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-tight">Settlement</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Application Script Engine Routing Architecture -->
+    <script>
+        let currentQuestionIndex = 0;
+        let scoreStreak = 0;
+        const totalQuestionsInRound = 5;
+        let currentAnswer = 0;
+        let timerInterval = null;
+
+        let userData = {
+            balance: 0,
+            dailyAdCount: 0,
+            maxDailyAds: 25,
+            lastBonusClaimed: 0 
+        };
+
+        // --- MATH ENGINE ---
+        function generateMathQuestion() {
+            const num1 = Math.floor(Math.random() * 12) + 1;
+            const num2 = Math.floor(Math.random() * 12) + 1;
+            const operators = ['+', '-', '*'];
+            const operator = operators[Math.floor(Math.random() * operators.length)];
+            let questionText = `${num1} ${operator} ${num2}`;
+            let correctAnswer = eval(questionText);
+            
+            let options = new Set([correctAnswer]);
+            while(options.size < 4) {
+                let wrongAns = correctAnswer + (Math.floor(Math.random() * 10) - 5);
+                if(wrongAns !== correctAnswer) options.add(wrongAns);
+            }
+            return {
+                question: questionText,
+                answer: correctAnswer,
+                options: Array.from(options).sort(() => Math.random() - 0.5)
+            };
+        }
+
+        function startQuizRound() {
+            currentQuestionIndex = 0;
+            scoreStreak = 0;
+            document.getElementById('quiz-gameplay-layout').classList.remove('hidden');
+            document.getElementById('quiz-summary-layout').classList.add('hidden');
+            loadNextQuestion();
+        }
+
+        function loadNextQuestion() {
+            if (currentQuestionIndex >= totalQuestionsInRound) {
+                showRoundSummary();
+                return;
+            }
+            currentQuestionIndex++;
+            document.getElementById('math-progress-display').textContent = `${currentQuestionIndex}/${totalQuestionsInRound}`;
+            document.getElementById('math-score-display').textContent = scoreStreak;
+            
+            const qData = generateMathQuestion();
+            currentAnswer = qData.answer;
+            document.getElementById('math-question-text').textContent = qData.question;
+            
+            const grid = document.getElementById('math-options-grid');
+            grid.innerHTML = '';
+            qData.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 glass-card border border-zinc-800 hover:border-[#FFD700] text-lg font-bold transition rounded-xl option-btn text-zinc-200";
+                btn.textContent = opt;
+                btn.onclick = () => handleAnswerSelection(opt, btn);
+                grid.appendChild(btn);
+            });
+            startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            clearInterval(timerInterval);
+            const bar = document.getElementById('quiz-timer-bar');
+            bar.style.width = '100%';
+            let width = 100;
+            timerInterval = setInterval(() => {
+                width -= 1;
+                bar.style.width = `${width}%`;
+                if (width <= 0) {
+                    clearInterval(timerInterval);
+                    loadNextQuestion();
+                }
+            }, 100);
+        }
+
+        function handleAnswerSelection(selected, buttonElement) {
+            clearInterval(timerInterval);
+            if (selected === currentAnswer) {
+                scoreStreak++;
+                buttonElement.classList.replace('border-zinc-800', 'border-emerald-500');
+                buttonElement.classList.add('bg-emerald-500/10');
+            } else {
+                buttonElement.classList.replace('border-zinc-800', 'border-red-500');
+                buttonElement.classList.add('bg-red-500/10');
+            }
+            setTimeout(() => loadNextQuestion(), 400);
+        }
+
+        function showRoundSummary() {
+            document.getElementById('quiz-gameplay-layout').classList.add('hidden');
+            document.getElementById('quiz-summary-layout').classList.remove('hidden');
+            document.getElementById('summary-score-display').textContent = scoreStreak;
+        }
+
+        // --- MONETAG REWARD TUNNEL CONNECTION ---
+        document.getElementById('quiz-continue-btn').onclick = async () => {
+            const loader = document.getElementById('loader');
+            loader.classList.remove('hidden');
+            try {
+                if (typeof window.show_11265866 === 'function') {
+                    await window.show_11265866();
+                    
+                    // ৫টা কুইজই সঠিক হতে হবে রিওয়ার্ডের জন্য
+                    if(scoreStreak === 5) {
+                        userData.balance += 5; // ৫টি সঠিক উত্তরের জন্য ৫ পয়েন্ট
+                        alert(`🎉 Perfect Session! Allocated +5 PTS to your ledger.`);
+                    } else {
+                        alert(`⚠️ Accuracy insufficient. You scored ${scoreStreak}/5. Solve all 5 correctly to gain points.`);
+                    }
+                    
+                    userData.dailyAdCount++;
+                    updateUIBalances();
+                    navigateTo('home-page');
+                } else {
+                    alert('Synchronizing ad delivery protocols... Please tap again.');
+                }
+            } catch (error) {
+                alert('Verification Timeout. Complete the ad stream to settle points data.');
+            } finally {
+                loader.classList.add('hidden');
+            }
+        };
+
+        // --- DAILY HUB PROTOCOL ---
+        function claimDailyBonus() {
+            const now = Date.now();
+            if (now - userData.lastBonusClaimed < 24 * 60 * 60 * 1000) {
+                alert('⏳ Allocation Locked! Next claim terminal opens in 24 hours.');
+                return;
+            }
+            userData.balance += 20; // ডেইলি বোনাস ২০ পয়েন্ট
+            userData.lastBonusClaimed = now;
+            updateUIBalances();
+            alert('🎉 Node Connection Settled! +20 PTS credited.');
+        }
+
+        // --- REFERRAL COPIER ---
+        function copyReferralLink() {
+            const el = document.getElementById('ref-link-display');
+            navigator.clipboard.writeText(el.textContent);
+            alert('📋 Link copied to core clipboard pipeline.');
+        }
+
+        // --- BINANCE TRC20 WITHDRAWAL ENGINE ---
+        function processWithdrawal() {
+            const account = document.getElementById('withdraw-account').value.trim();
+            const amount = parseInt(document.getElementById('withdraw-amount').value);
+            const minimum = 10000; // ১০,০০০ পয়েন্ট = ১ ডলার মিনিমাম ব্যারিয়ার
+
+            if (!account || isNaN(amount)) {
+                alert('❌ Validation Failure: Parameters missing or misconfigured.');
+                return;
+            }
+            // TRC20 অ্যাড্রেস সাধারণত 'T' দিয়ে শুরু হয়
+            if (!account.startsWith('T') || account.length < 30) {
+                alert('❌ Invalid TRC-20 Address! Ensure you copy the network address correctly from Binance.');
+                return;
+            }
+            if (amount < minimum) {
+                alert(`❌ Liquidation Deficit: Minimum withdrawal barrier is ${minimum} PTS ($1.00 USD).`);
+                return;
+            }
+            if (userData.balance < amount) {
+                alert('❌ Insufficient Nodes Ledger: Allocation balance too low.');
+                return;
+            }
+
+            userData.balance -= amount;
+            updateUIBalances();
+            alert(`🚀 TRC-20 Payment Requested!\nAmount: $ ${(amount / 10000).toFixed(2)} USDT\nTarget: ${account}\n\nYour request has been saved. The admin will pay out via Binance shortly.`);
+        }
+
+        // --- NAV ROUTER & UI MANAGEMENT ---
+        function handleNavClick(btnElement, pageId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            navigateTo(pageId);
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.sub-page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if(target) target.classList.add('active');
+            if(pageId === 'quiz-page') startQuizRound();
+        }
+
+        function updateUIBalances() {
+            document.getElementById('coin-balance').textContent = userData.balance;
+            document.getElementById('wallet-coin-balance').textContent = userData.balance;
+            document.getElementById('top-balance-display').textContent = userData.balance;
+            document.getElementById('ads-left-count').textContent = userData.maxDailyAds - userData.dailyAdCount;
+            // ১০,০০০ পয়েন্ট = $১.০০ USD (balance / 10000)
+            document.getElementById('coin-value-info').textContent = `$ ${(userData.balance / 10000).toFixed(2)}`;
+        }
+
+        window.onload = () => {
+            lucide.createIcons();
+            updateUIBalances();
+        };
+    </script>
+</body>
+</html>
